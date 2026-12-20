@@ -8,7 +8,7 @@
  */
 window.JOURNEY = {
   player: {
-    name: "Your Name",          // shown on the title screen and the ending
+    name: "RAVI RANJAN SINGH",  // shown on the title screen and the ending
     tagline: "From Class 10 to VegaPay",
 
     // ---- How your character looks (hex colours) ----

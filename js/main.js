@@ -274,6 +274,7 @@ function togglePause() {
 
 function startGame() {
   sfx.unlock();
+  sfx.startMusic();
   hud.hide("titleScreen");
   hud.show("hud");
   hud.show("formBar");
