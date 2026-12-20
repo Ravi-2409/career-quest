@@ -18,7 +18,7 @@ export function rng(seed) {
 // flat shading everywhere by default — crisp faceted low-poly look, not smooth plastic
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, flatShading: true, ...o });
 
-// ---------- real-photo building textures (freely-licensed, via Wikimedia Commons) ----------
+// ---------- real-photo building textures ----------
 const texLoader = new THREE.TextureLoader();
 texLoader.crossOrigin = "anonymous";
 const photoCache = new Map(); // url -> { base: Texture|null, waiters: fn[] }
