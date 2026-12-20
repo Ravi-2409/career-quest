@@ -1,6 +1,7 @@
 // Tiny synthesized sound effects (no audio files needed)
 let ctx = null;
 let muted = false;
+let masterVolume = 1;
 
 function ac() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -9,7 +10,7 @@ function ac() {
 }
 
 function tone(freq, dur, { type = "square", vol = 0.08, slide = 0, delay = 0 } = {}) {
-  if (muted) return;
+  if (muted || masterVolume <= 0) return;
   const a = ac();
   const t = a.currentTime + delay;
   const o = a.createOscillator();
@@ -17,7 +18,7 @@ function tone(freq, dur, { type = "square", vol = 0.08, slide = 0, delay = 0 } =
   o.type = type;
   o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(vol * masterVolume, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(a.destination);
   o.start(t);
@@ -51,6 +52,8 @@ function scheduleMusic() {
 export const sfx = {
   unlock() { try { ac(); } catch (e) {} },
   toggleMute() { muted = !muted; return muted; },
+  setVolume(v) { masterVolume = Math.max(0, Math.min(1, v)); },
+  getVolume() { return masterVolume; },
   startMusic() { if (musicOn) return; musicOn = true; scheduleMusic(); },
   stopMusic() { musicOn = false; if (musicTimer) clearTimeout(musicTimer); },
   jump() { tone(320, 0.18, { slide: 420, vol: 0.05 }); },

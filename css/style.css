@@ -84,8 +84,30 @@ h2 { font-size: 30px; margin: 6px 0 10px; }
   padding: 12px 28px; box-shadow: 0 6px 0 #b7950b; transition: transform .08s;
 }
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b7950b; }
+.btn-ghost {
+  background: rgba(255,255,255,.1); color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  font-size: 16px; padding: 10px 22px;
+}
 .controls { margin-top: 22px; display: grid; gap: 6px; font-size: 14px; opacity: .9; }
 .hint { margin-top: 14px; font-size: 13px; opacity: .65; }
+
+#continueBox { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.chapter-select { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 420px; }
+.chapter-select button {
+  font-family: inherit; cursor: pointer; font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
+  padding: 6px 10px; transition: background .15s;
+}
+.chapter-select button:hover { background: rgba(255,255,255,.24); }
+
+.result-badge {
+  display: inline-block; margin: 2px 0 10px; padding: 5px 16px; border-radius: 999px;
+  background: rgba(241,196,15,.18); border: 1px solid rgba(241,196,15,.5);
+  color: #ffe066; font-weight: 700; font-size: 14px; letter-spacing: .3px;
+}
+
+.volume-row { margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
+.volume-row input[type="range"] { width: 140px; accent-color: #f1c40f; }
 
 .trophy { font-size: 54px; animation: bounce 1s infinite alternate ease-in-out; }
 @keyframes bounce { to { transform: translateY(-8px); } }
@@ -99,6 +121,10 @@ h2 { font-size: 30px; margin: 6px 0 10px; }
 .end-list { text-align: left; list-style: none; margin: 16px 0; display: grid; gap: 8px; }
 .end-list li { display: flex; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.06); }
 .end-list li b { color: #f1c40f; min-width: 70px; }
+.end-list li em {
+  margin-left: auto; font-style: normal; font-weight: 700; font-size: 12px; white-space: nowrap;
+  color: #2ecc71; background: rgba(46,204,113,.15); padding: 3px 10px; border-radius: 999px;
+}
 
 /* ---------- Chapter banner ---------- */
 #chapterBanner {

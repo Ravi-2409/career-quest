@@ -58,7 +58,7 @@ export class Hud {
   }
 
   setForms(formKey, formTimer, formCooldown) {
-    const DURATION = 8, COOLDOWN = 4;
+    const DURATION = 8, COOLDOWN = 2.5;
     document.querySelectorAll("#formBar .formSlot").forEach((el) => {
       const k = el.dataset.form;
       const cool = el.querySelector(".fcool");
@@ -98,6 +98,9 @@ export class Hud {
   milestone(c, chapterStats) {
     $("msYear").textContent = c.year;
     $("msTitle").textContent = c.title;
+    const res = $("msResult");
+    if (c.result) { res.textContent = `🎓 ${c.result}`; res.classList.remove("hidden"); }
+    else res.classList.add("hidden");
     $("msText").textContent = c.achievement;
     $("msStats").innerHTML = this.statsHtml({ ...chapterStats, collectible: c.collectible });
     this.show("milestone");
@@ -106,7 +109,7 @@ export class Hud {
   ending(total) {
     $("endName").textContent = this.journey.player.name;
     $("endList").innerHTML = this.journey.chapters
-      .map((c) => `<li><b>${c.year}</b><span>${c.title}</span></li>`)
+      .map((c) => `<li><b>${c.year}</b><span>${c.title}</span>${c.result ? `<em>${c.result}</em>` : ""}</li>`)
       .join("");
     $("endStats").innerHTML = this.statsHtml({ ...total, collectible: "Collected" });
     this.show("ending");

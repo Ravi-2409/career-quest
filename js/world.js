@@ -356,21 +356,43 @@ export class World {
       facade.position.set(0, h / 2, 1.52);
       g.add(facade);
       requestPhotoTexture(photoURL, (baseTex) => {
-        const tex = baseTex.clone();
-        tex.needsUpdate = true;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
-        tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-        const img = tex.image;
+        // bake the cover-fit crop plus a colour grade, vignette and frame onto a
+        // canvas — reads as a "photo pinned to the building" instead of a stock
+        // image stretched flat onto a low-poly box
+        const img = baseTex.image;
         const texAspect = img.width / img.height;
         const boxAspect = w / h;
-        if (texAspect > boxAspect) {
-          tex.repeat.set(boxAspect / texAspect, 1);
-          tex.offset.set((1 - boxAspect / texAspect) / 2, 0);
-        } else {
-          tex.repeat.set(1, texAspect / boxAspect);
-          tex.offset.set(0, (1 - texAspect / boxAspect) / 2);
-        }
+        const outW = 480;
+        const outH = Math.round(outW / boxAspect);
+        const canvas = document.createElement("canvas");
+        canvas.width = outW; canvas.height = outH;
+        const ctx = canvas.getContext("2d");
+        let sx, sy, sw, sh;
+        if (texAspect > boxAspect) { sh = img.height; sw = sh * boxAspect; sx = (img.width - sw) / 2; sy = 0; }
+        else { sw = img.width; sh = sw / boxAspect; sx = 0; sy = (img.height - sh) / 2; }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+        // tint toward this chapter's accent colour so the photo sits inside its palette
+        ctx.globalCompositeOperation = "multiply";
+        ctx.fillStyle = th.accent;
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        // vignette, so the photo fades into the facade instead of a hard edge
+        const vg = ctx.createRadialGradient(outW / 2, outH / 2, outH * 0.25, outW / 2, outH / 2, outH * 0.85);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, "rgba(0,0,0,.4)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, outW, outH);
+        // a simple frame, like a photo pinned up rather than a texture pasted on
+        const bw = Math.max(4, outW * 0.025);
+        ctx.strokeStyle = "rgba(255,255,255,.85)";
+        ctx.lineWidth = bw;
+        ctx.strokeRect(bw / 2, bw / 2, outW - bw, outH - bw);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
         facadeMat.map = tex;
         facadeMat.needsUpdate = true;
       });

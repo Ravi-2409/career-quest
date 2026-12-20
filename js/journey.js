@@ -39,6 +39,7 @@ window.JOURNEY = {
       intro: "Where it all began. Board exams loom large.",
       achievement:
         "Cleared the Class 10 board exams in 2016. The first big milestone — and proof that consistency pays off.",
+      result: "10 CGPA",
       hindrances: ["Board Exam Fear", "Maths Doubts", "Late-night Study", "Tuition Rush", "Class Bully"],
       collectible: "Knowledge",
       sign: "SCHOOL",
@@ -56,6 +57,7 @@ window.JOURNEY = {
       intro: "PCM, boards and entrance prep — all at once.",
       achievement:
         "Completed Class 12 in 2018 while juggling board exams and entrance preparation.",
+      result: "82.8%",
       hindrances: ["PCM Pressure", "Boards + Entrance", "Distractions", "Practical Files", "Senior Bully"],
       collectible: "Knowledge",
       sign: "CLASS XII",
@@ -73,6 +75,7 @@ window.JOURNEY = {
       intro: "Away from home, among the toughest competition in the country.",
       achievement:
         "Survived and grew through coaching at Allen, Kota — discipline, resilience and a thousand mock tests.",
+      result: "85 percentile",
       hindrances: ["Homesickness", "Weekly Tests", "Competition", "Burnout", "Rank Anxiety"],
       collectible: "Grit",
       sign: "ALLEN · KOTA",
@@ -90,6 +93,7 @@ window.JOURNEY = {
       intro: "Four years of code, exams, hackathons and placements.",
       achievement:
         "Graduated with a B.Tech in Computer Science & Engineering from LPU after 4 years of learning to build things.",
+      result: "8.91 CGPA",
       hindrances: ["Semester Exams", "Bugs", "Backlogs", "Assignments", "Placement Season"],
       collectible: "Skills",
       sign: "LPU",
@@ -107,6 +111,7 @@ window.JOURNEY = {
       intro: "Hello, corporate world. Time to ship real code.",
       achievement:
         "Landed the first job at Xperi — the jump from student to professional engineer.",
+      result: "Engineer Trainee",
       hindrances: ["Imposter Syndrome", "Legacy Code", "Deadlines", "Code Review"],
       collectible: "Experience",
       sign: "XPERI",
@@ -124,6 +129,7 @@ window.JOURNEY = {
       intro: "Bigger scope, new stack, more ownership.",
       achievement:
         "Moved to Asper — took on bigger responsibilities and levelled up as an engineer.",
+      result: "Data Engineer → Data Platform Engineer 2",
       hindrances: ["New Tech Stack", "Scaling Issues", "Tight Sprints", "Prod Bugs"],
       collectible: "Experience",
       sign: "ASPER",
@@ -141,6 +147,7 @@ window.JOURNEY = {
       intro: "Building fintech at VegaPay. The journey continues…",
       achievement:
         "Currently at VegaPay, building the future of payments. Still growing — the best levels are yet to come.",
+      result: "Data Platform Engineer 2",
       hindrances: ["Prod Incidents", "Compliance", "3 AM On-call", "Scale", "Big Launch"],
       collectible: "Impact",
       sign: "VEGAPAY",

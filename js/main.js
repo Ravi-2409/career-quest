@@ -35,7 +35,11 @@ const PHYS = {
 };
 const HALF_W = 0.3;
 const FORM_DURATION = 8;
-const FORM_COOLDOWN = 4;
+const FORM_COOLDOWN = 2.5;
+const BASE_FOV = 45;
+const SPRINT_FOV = 51;
+const SAVE_KEY = "careerquest_progress_v1";
+const VOLUME_KEY = "careerquest_volume_v1";
 const FORM_KEYS = { Digit1: "titan", Digit2: "skyfin", Digit3: "pyra", Digit4: "voltrex" };
 const ENCOURAGE = [
   "Setback! Get up and go again 💪",
@@ -263,7 +267,7 @@ document.querySelectorAll("#formBar .formSlot").forEach((el) => {
   el.addEventListener("pointerdown", (e) => { e.preventDefault(); handleFormKey(el.dataset.form); });
 });
 
-$("startBtn").onclick = () => startGame();
+$("startBtn").onclick = () => startGame(0);
 $("msBtn").onclick = () => continueAfterMilestone();
 $("replayBtn").onclick = () => location.reload();
 
@@ -272,7 +276,15 @@ function togglePause() {
   else if (state === "paused") { state = "playing"; hud.hide("pause"); }
 }
 
-function startGame() {
+// ---------- progress persistence (so a refresh doesn't lose your place) ----------
+function loadSave() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; }
+}
+function saveProgress(idx) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ chapter: idx })); } catch (e) {}
+}
+
+function startGame(fromChapter = 0) {
   sfx.unlock();
   sfx.startMusic();
   hud.hide("titleScreen");
@@ -280,8 +292,45 @@ function startGame() {
   hud.show("formBar");
   if ("ontouchstart" in window || navigator.maxTouchPoints > 0) hud.show("touch");
   state = "playing";
-  hud.banner(J.chapters[0]);
+  if (fromChapter > 0) gotoChapter(fromChapter);
+  chapterSnapshot = { ...stats };
+  hud.banner(J.chapters[fromChapter]);
 }
+
+// show a "Continue" option + a small chapter-select strip if there's a save
+(function setupContinue() {
+  const save = loadSave();
+  if (!save || !save.chapter) return;
+  const idx = Math.max(0, Math.min(J.chapters.length - 1, save.chapter));
+  $("startBtn").textContent = "Start over ↺";
+  const box = $("continueBox");
+  const btn = $("continueBtn");
+  btn.textContent = `Continue — ${J.chapters[idx].level || J.chapters[idx].title} ▶`;
+  btn.onclick = () => startGame(idx);
+  const sel = $("chapterSelect");
+  for (let i = 0; i <= idx; i++) {
+    const b = document.createElement("button");
+    b.textContent = J.chapters[i].year;
+    b.title = `Replay: ${J.chapters[i].title}`;
+    b.onclick = () => startGame(i);
+    sel.appendChild(b);
+  }
+  box.classList.remove("hidden");
+})();
+
+// ---------- volume ----------
+(function setupVolume() {
+  let v = 1;
+  try { const s = localStorage.getItem(VOLUME_KEY); if (s !== null) v = +s; } catch (e) {}
+  sfx.setVolume(v);
+  const slider = $("volumeSlider");
+  slider.value = v;
+  slider.addEventListener("input", (e) => {
+    const nv = +e.target.value;
+    sfx.setVolume(nv);
+    try { localStorage.setItem(VOLUME_KEY, String(nv)); } catch (err) {}
+  });
+})();
 
 // ---------- particles ----------
 const particles = [];
@@ -295,6 +344,27 @@ function burst(x, y, color, n = 12, speed = 5, life = 0.8) {
     particles.push({ m, vx: Math.cos(a) * speed * Math.random(), vy: Math.sin(a) * speed * Math.random() + speed * 0.5, vz: (Math.random() - 0.5) * 3, life, max: life });
   }
 }
+// speed-line streaks while sprinting, for a sense of real momentum
+const speedLines = [];
+const slGeo = new THREE.PlaneGeometry(0.55, 0.045);
+const slMat = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, depthWrite: false });
+let speedLineTimer = 0;
+function spawnSpeedLine(x, y, dir) {
+  const m = new THREE.Mesh(slGeo, slMat.clone());
+  m.position.set(x - dir * 0.55, y, 0.25);
+  scene.add(m);
+  speedLines.push({ m, vx: -dir * 16, life: 0.22, max: 0.22 });
+}
+function updateSpeedLines(dt) {
+  for (let i = speedLines.length - 1; i >= 0; i--) {
+    const s = speedLines[i];
+    s.life -= dt;
+    s.m.position.x += s.vx * dt;
+    s.m.material.opacity = Math.max(0, (s.life / s.max) * 0.45);
+    if (s.life <= 0) { scene.remove(s.m); s.m.material.dispose(); speedLines.splice(i, 1); }
+  }
+}
+
 function updateParticles(dt) {
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
@@ -389,6 +459,13 @@ function step(dt) {
   } else if (p.onGround) {
     const f = PHYS.friction * dt;
     p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f;
+  }
+
+  // sprint motion feedback: a trail of speed-line streaks behind a fast-moving player
+  speedLineTimer -= dt;
+  if (p.onGround && Math.abs(p.vx) > PHYS.run * 0.85 && speedLineTimer <= 0) {
+    spawnSpeedLine(p.x, p.y + avatar.height * 0.5, p.dir);
+    speedLineTimer = 0.07;
   }
 
   // jumping (coyote time + buffer + variable height)
@@ -542,6 +619,7 @@ function reachMilestone() {
   keys.left = keys.right = keys.run = false;
   player.vx = 0;
   sfx.milestone();
+  closeupT = 1.1; // a brief hero close-up on the character before the popup covers the screen
   const c = J.chapters[chapterIdx];
   burst(player.x, player.y + 2, ["#f1c40f", "#e74c3c", "#2ecc71", "#3498db", "#9b59b6"], 60, 9, 1.6);
   const cs = { coins: stats.coins - chapterSnapshot.coins, foes: stats.foes - chapterSnapshot.foes, setbacks: stats.setbacks - chapterSnapshot.setbacks };
@@ -563,6 +641,7 @@ function continueAfterMilestone() {
   }
   chapterIdx++;
   chapterSnapshot = { ...stats };
+  saveProgress(chapterIdx);
   applyChapterLook(chapterIdx);
   burst(player.x, player.y + 1, ["#ffffff", J.chapters[chapterIdx].theme.accent], 40, 6, 1.2);
   sfx.grow();
@@ -575,6 +654,7 @@ function continueAfterMilestone() {
 const camPos = new THREE.Vector3(player.x + 3, 4, 14);
 const camLook = new THREE.Vector3(player.x + 3, 1.8, 0);
 const skyTarget = { top: new THREE.Color(), bottom: new THREE.Color() };
+let closeupT = 0;
 
 function updateVisuals(dt) {
   const p = player;
@@ -612,7 +692,15 @@ function updateVisuals(dt) {
   camPos.set(camLook.x, camLook.y + 1.2, 10.5);
   camera.position.copy(camPos);
   camera.lookAt(camLook);
-  if (window.CQ?.closeup) { // debug: portrait view of the character
+
+  // sprint FOV kick — a subtle wide-angle push that sells top speed
+  const sprinting = p.onGround && Math.abs(p.vx) > PHYS.run * 0.85;
+  const targetFov = sprinting ? SPRINT_FOV : BASE_FOV;
+  camera.fov += (targetFov - camera.fov) * (1 - Math.pow(0.001, dt));
+  camera.updateProjectionMatrix();
+
+  if (closeupT > 0 || window.CQ?.closeup) { // milestone hero shot (and debug portrait view)
+    if (closeupT > 0) closeupT -= dt;
     camera.position.set(p.x + 0.4, p.y + 1.7 * avatar.growth, 2.6);
     camera.lookAt(p.x, p.y + 1.35 * avatar.growth, 0);
   }
@@ -653,6 +741,7 @@ function frame() {
   if (state !== "paused") {
     world.update(dt, time);
     updateParticles(dt);
+    updateSpeedLines(dt);
     updateBullets(dt);
     updateVisuals(state === "playing" || state === "milestone" || state === "ending" ? dt : dt * 0.5);
   }

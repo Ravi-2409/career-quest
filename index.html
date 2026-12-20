@@ -44,6 +44,10 @@
       <p id="titleName" class="name"></p>
       <p id="titleTagline" class="tagline"></p>
       <button id="startBtn" class="btn">Start the journey ▶</button>
+      <div id="continueBox" class="hidden">
+        <button id="continueBtn" class="btn btn-ghost"></button>
+        <div id="chapterSelect" class="chapter-select"></div>
+      </div>
       <div class="controls">
         <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> move</div>
         <div><kbd>Space</kbd> / <kbd>↑</kbd> jump (hold = higher)</div>
@@ -71,6 +75,7 @@
       <div class="kicker">Milestone unlocked</div>
       <div id="msYear" class="ms-year"></div>
       <h2 id="msTitle"></h2>
+      <div id="msResult" class="result-badge hidden"></div>
       <p id="msText"></p>
       <div id="msStats" class="ms-stats"></div>
       <button id="msBtn" class="btn">Continue ▶</button>
@@ -80,7 +85,14 @@
 
   <!-- ===== Pause ===== -->
   <div id="pause" class="overlay hidden">
-    <div class="card"><h2>Paused</h2><p>Press <kbd>P</kbd> to resume</p></div>
+    <div class="card">
+      <h2>Paused</h2>
+      <p>Press <kbd>P</kbd> to resume</p>
+      <div class="volume-row">
+        <label for="volumeSlider">🔊 Volume</label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1" />
+      </div>
+    </div>
   </div>
 
   <!-- ===== Ending ===== -->
