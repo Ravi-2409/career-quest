@@ -57,14 +57,11 @@ change how often its obstacle appears, adjust the probability thresholds in
 
 ## Real building photos
 
-The school, university and office chapters use real, freely-licensed photos
-(instead of a flat-coloured box) for the landmark building at the start of the
-level. Set per-chapter in `js/journey.js` as `photoURL`; loaded and cropped to
-fit in `World.building()` in `js/world.js`. Credits (all via Wikimedia Commons):
-
-- *Ida B. Wells High School, San Francisco* — King of Hearts, CC BY-SA 3.0
-- *Hallidie Building, San Francisco* — Dllu, CC BY-SA 4.0
-- *149 New Montgomery Street, San Francisco* — Alan McConchie, CC0
+Every chapter uses a real personal photo (instead of a flat-coloured box) for
+the landmark building/place at the start of the level: `assets/photos/`,
+sourced from your own Downloads and upscaled to HD where the original was
+low-resolution. Set per-chapter in `js/journey.js` as `photoURL`; loaded and
+cropped to fit in `World.building()` in `js/world.js`.
 
 ## Personalise it (no coding needed)
 
