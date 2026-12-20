@@ -1,0 +1,9 @@
+{
+  "name": "career-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D Mario-style game of my career journey",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Career Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="chapterYear" class="chip">2016</div>
+      <div id="chapterTitle" class="hud-title">Class 10th</div>
+    </div>
+    <div class="hud-right">
+      <div class="stat"><span class="dot coin"></span><span id="statCoins">0</span><small id="statCoinsLabel">Knowledge</small></div>
+      <div class="stat"><span class="dot foe"></span><span id="statFoes">0</span><small>Hurdles beaten</small></div>
+      <div class="stat"><span class="dot fall"></span><span id="statSetbacks">0</span><small>Setbacks overcome</small></div>
+    </div>
+    <div id="timeline"></div>
+    <div id="blasterBar" class="hidden"><span>🔫 Blaster</span><div class="track"><div id="blasterFill"></div></div></div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <!-- ===== Flux Band — transformation forms ===== -->
+  <div id="formBar" class="hidden">
+    <div class="formSlot" data-form="titan"><span class="fkey">1</span><span class="fname">Titan</span><div class="fcool"></div></div>
+    <div class="formSlot" data-form="skyfin"><span class="fkey">2</span><span class="fname">Skyfin</span><div class="fcool"></div></div>
+    <div class="formSlot" data-form="pyra"><span class="fkey">3</span><span class="fname">Pyra</span><div class="fcool"></div></div>
+    <div class="formSlot" data-form="voltrex"><span class="fkey">4</span><span class="fname">Voltrex</span><div class="fcool"></div></div>
+  </div>
+
+  <!-- ===== Title screen ===== -->
+  <div id="titleScreen" class="overlay">
+    <div class="card title-card">
+      <div class="kicker">A playable life story</div>
+      <h1>Career <span>Quest</span></h1>
+      <p id="titleName" class="name"></p>
+      <p id="titleTagline" class="tagline"></p>
+      <button id="startBtn" class="btn">Start the journey ▶</button>
+      <div class="controls">
+        <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> move</div>
+        <div><kbd>Space</kbd> / <kbd>↑</kbd> jump (hold = higher)</div>
+        <div><kbd>Shift</kbd> sprint &nbsp;·&nbsp; <kbd>M</kbd> mute &nbsp;·&nbsp; <kbd>P</kbd> pause</div>
+        <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> Flux Band — transform to fight tough hindrances &amp; cross gaps</div>
+        <div><kbd>X</kbd> shoot — hit a red Power Block for a timed Blaster</div>
+      </div>
+      <p class="hint">Stomp the hindrances, collect knowledge, reach each gate to unlock a milestone.</p>
+      <p class="hint">Some walls and gaps need a Flux Band form — Titan smashes, Pyra melts, Voltrex dashes, Skyfin glides.</p>
+      <p class="hint">Watch out for bullies — grab a Blaster from a Power Block and fight back!</p>
+    </div>
+  </div>
+
+  <!-- ===== Chapter intro banner ===== -->
+  <div id="chapterBanner" class="hidden">
+    <div class="banner-year" id="bannerYear"></div>
+    <div class="banner-title" id="bannerTitle"></div>
+    <div class="banner-intro" id="bannerIntro"></div>
+  </div>
+
+  <!-- ===== Milestone popup ===== -->
+  <div id="milestone" class="overlay hidden">
+    <div class="card milestone-card">
+      <div class="trophy">🏆</div>
+      <div class="kicker">Milestone unlocked</div>
+      <div id="msYear" class="ms-year"></div>
+      <h2 id="msTitle"></h2>
+      <p id="msText"></p>
+      <div id="msStats" class="ms-stats"></div>
+      <button id="msBtn" class="btn">Continue ▶</button>
+      <div class="hint">press Enter</div>
+    </div>
+  </div>
+
+  <!-- ===== Pause ===== -->
+  <div id="pause" class="overlay hidden">
+    <div class="card"><h2>Paused</h2><p>Press <kbd>P</kbd> to resume</p></div>
+  </div>
+
+  <!-- ===== Ending ===== -->
+  <div id="ending" class="overlay hidden">
+    <div class="card ending-card">
+      <div class="kicker">The story so far</div>
+      <h1 id="endName"></h1>
+      <ol id="endList" class="end-list"></ol>
+      <div id="endStats" class="ms-stats"></div>
+      <p class="tagline">To be continued…</p>
+      <button id="replayBtn" class="btn">Play again ↺</button>
+      <p class="hint" id="photoCredits">Building photos via Wikimedia Commons: Ida B. Wells High School (King of Hearts, CC BY-SA 3.0) · Hallidie Building (Dllu, CC BY-SA 4.0) · 149 New Montgomery St (Alan McConchie, CC0)</p>
+    </div>
+  </div>
+
+  <!-- ===== Touch controls (mobile) ===== -->
+  <div id="touch" class="hidden">
+    <div class="touch-left">
+      <button data-key="left">◀</button>
+      <button data-key="right">▶</button>
+    </div>
+    <div class="touch-right">
+      <button data-key="run" class="small">RUN</button>
+      <button data-key="jump">⤒</button>
+    </div>
+  </div>
+
+  <div id="loading" class="overlay"><div class="spinner"></div></div>
+
+  <!-- Story config (plain script so it's easy to edit) -->
+  <script src="js/journey.js"></script>
+
+  <!-- Three.js from CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
